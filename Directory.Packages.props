@@ -12,7 +12,7 @@
     <PackageVersion Include="LiveChartsCore.SkiaSharpView.WinUI" Version="2.2.0" />
 
     <!-- Core -->
-    <PackageVersion Include="System.Management" Version="10.0.16" />
+    <PackageVersion Include="System.Management" Version="11.0.1" />
     <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="11.0.1" />
 
     <!-- Tests -->
