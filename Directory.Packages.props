@@ -13,7 +13,7 @@
 
     <!-- Core -->
     <PackageVersion Include="System.Management" Version="10.0.16" />
-    <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="10.0.16" />
+    <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="11.0.1" />
 
     <!-- Tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
