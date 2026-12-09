@@ -12,7 +12,7 @@
     <Product>ResourceMonitor</Product>
     <Copyright>Copyright (c) 2022 bookspirit</Copyright>
     <NeutralLanguage>en-US</NeutralLanguage>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Authors>bookspirit</Authors>
     <RepositoryUrl>https://github.com/bookspirit/resource-monitor</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
 using ResourceMonitor.Core;
+using ResourceMonitor.Core.Localization;
 
 namespace ResourceMonitor.Views
 {
@@ -26,10 +27,21 @@ namespace ResourceMonitor.Views
 
             ProcessList.ItemsSource = _processes;
 
-            CpuPanel.Configure("CPU usage", "%");
-            MemoryPanel.Configure("Memory used", "GB");
-            DiskPanel.Configure("Disk throughput", "KB/s");
-            NetPanel.Configure("Network received", "KB/s");
+            BackText.Text = Localizer.Get("Detail.Back");
+            CpuTab.Header = Localizer.Get("Card.Cpu");
+            MemoryTab.Header = Localizer.Get("Card.Memory");
+            DiskTab.Header = Localizer.Get("Card.Disk");
+            NetworkTab.Header = Localizer.Get("Card.Network");
+            ProcessesTab.Header = Localizer.Get("Detail.Processes");
+            ProcessHeader.Text = Localizer.Get("Process.Name");
+            PidHeader.Text = Localizer.Get("Process.Pid");
+            MemoryHeader.Text = Localizer.Get("Process.Memory");
+            PathHeader.Text = Localizer.Get("Process.Path");
+
+            CpuPanel.Configure(Localizer.Get("Chart.CpuUsage"), "%");
+            MemoryPanel.Configure(Localizer.Get("Chart.MemoryUsed"), "GB");
+            DiskPanel.Configure(Localizer.Get("Chart.DiskThroughput"), "KB/s");
+            NetPanel.Configure(Localizer.Get("Chart.NetworkReceived"), "KB/s");
 
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
@@ -66,11 +78,11 @@ namespace ResourceMonitor.Views
 
             HeaderText.Text = Tabs.SelectedIndex switch
             {
-                1 => "Memory details",
-                2 => "Disk details",
-                3 => "Network details",
-                4 => "Processes",
-                _ => "CPU details"
+                1 => Localizer.Get("Detail.Memory"),
+                2 => Localizer.Get("Detail.Disk"),
+                3 => Localizer.Get("Detail.Network"),
+                4 => Localizer.Get("Detail.Processes"),
+                _ => Localizer.Get("Detail.Cpu")
             };
         }
 

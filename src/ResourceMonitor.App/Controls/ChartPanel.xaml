@@ -18,6 +18,9 @@
             <TextBlock x:Name="UnitText" VerticalAlignment="Bottom" Margin="0,0,0,6" Opacity="0.6" />
         </StackPanel>
 
-        <lvc:CartesianChart x:Name="Chart" Grid.Row="2" MinHeight="220" />
+        <Border Grid.Row="2" Background="Black" CornerRadius="8"
+                BorderThickness="1" BorderBrush="#22FFFFFF" Padding="8">
+            <lvc:CartesianChart x:Name="Chart" MinHeight="220" />
+        </Border>
     </Grid>
 </UserControl>

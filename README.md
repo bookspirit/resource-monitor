@@ -17,8 +17,9 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 > **Project status**
 > The original **1.0** line is a legacy WPF / .NET Framework 4.8 application and is
 > tagged [`v1.0.0`](https://github.com/bookspirit/resource-monitor/releases/tag/v1.0.0).
-> The repository now runs on the current .NET (`net10.0-windows`) with a **WinUI 3**
-> interface and is being prepared for the **2.0** release.
+> The repository runs on the current .NET (`net10.0-windows`) with a **WinUI 3**
+> interface. **2.0** is released; **2.1** adds English / 简体中文 / 日本語
+> localisation.
 
 ## Features
 
@@ -28,6 +29,7 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 - **Network** — adapter, MAC / IPv4 addresses and link utilisation.
 - **Processes** — live list with PID, working-set memory and executable path.
 - **Live charts** — rolling history line charts (LiveCharts2) on the detail page.
+- **Localisation** — English, 简体中文 and 日本語, following the Windows UI language.
 - Automatic background refresh every two seconds.
 
 ## Requirements
@@ -47,6 +49,18 @@ dotnet build ResourceMonitor.sln -c Release
 dotnet test ResourceMonitor.sln -c Release
 
 # launch the application
+dotnet run --project src/ResourceMonitor.App -c Release
+```
+
+## Localisation
+
+The UI follows the Windows display language. Supported languages are **English**,
+**Simplified Chinese** (`zh-Hans`) and **Japanese** (`ja`).
+
+Force a language with the `RESOURCEMONITOR_LANG` environment variable:
+
+```powershell
+$env:RESOURCEMONITOR_LANG = "zh-CN"   # or "ja-JP", "en-US"
 dotnet run --project src/ResourceMonitor.App -c Release
 ```
 
@@ -77,6 +91,7 @@ dotnet run --project src/ResourceMonitor.App -c Release
 | UI | WinUI 3 (Windows App SDK 2.7) |
 | Charts | LiveCharts2 (`LiveChartsCore.SkiaSharpView.WinUI`) |
 | Metrics | WMI (`System.Management`) + `PerformanceCounter` + Win32 memory API |
+| Localisation | `ResourceMonitor.Core.Localization` (en / zh-Hans / ja) |
 | Tests | xUnit |
 | Packaging | Central package management, self-contained unpackaged app |
 
@@ -85,7 +100,9 @@ dotnet run --project src/ResourceMonitor.App -c Release
 - [x] **1.0** — legacy WPF baseline (`.NET Framework 4.8`).
 - [x] Move to SDK-style projects on current .NET and a standard solution layout.
 - [x] Rebuild the UI with **WinUI 3** and upgrade charting to LiveCharts2.
-- [ ] **2.0** — GitHub automation, docs, packaging and release.
+- [x] **2.0** — GitHub automation, docs, packaging and release.
+- [x] **2.1** — UI localisation (English, 简体中文, 日本語) and chart-surface theming.
+- [ ] **2.2** — MSIX installer, expanded tests and user settings (language, theme, refresh interval).
 
 ## License
 

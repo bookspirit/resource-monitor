@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- UI localisation for **English**, **Simplified Chinese** and **Japanese**,
+  following the Windows UI language. Override with `RESOURCEMONITOR_LANG`.
+- Unit tests for the localiser (culture selection and fallbacks).
+
+### Changed
+
+- Detail charts are presented on a rounded dark panel so the LiveCharts surface
+  blends with the application theme.
+- Version bumped to **2.1.0**.
+
 ## [2.0.0] - 2026-12-09
 
 The modernisation release: a complete rebuild on current .NET with a WinUI 3

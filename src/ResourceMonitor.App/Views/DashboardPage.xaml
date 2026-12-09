@@ -18,8 +18,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="4">
-                <TextBlock Text="Resource Monitor" Style="{StaticResource TitleTextBlockStyle}" />
-                <TextBlock Text="Live system resource usage, refreshed every two seconds."
+                <TextBlock x:Name="DashboardTitle" Text="Resource Monitor"
+                           Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Name="DashboardSubtitle"
+                           Text="Live system resource usage, refreshed every two seconds."
                            Opacity="0.7" />
             </StackPanel>
             <TextBlock x:Name="UpdatedText" Grid.Column="1" VerticalAlignment="Bottom"

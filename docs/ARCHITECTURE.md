@@ -68,6 +68,8 @@ memory, disk throughput, network rates, process list).
   (`ChartPanel`, powered by LiveCharts2) and a process `ListView`.
 - `MonitorService` is created in `App.OnLaunched` and stopped when the window
   closes.
+- UI strings come from `ResourceMonitor.Core.Localization.Localizer`, which follows
+  the Windows UI language and supports English, Simplified Chinese and Japanese.
 
 ## Error handling
 

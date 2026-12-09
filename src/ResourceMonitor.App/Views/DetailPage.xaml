@@ -25,7 +25,7 @@
             <Button x:Name="BackButton" Click="Back_Click">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon Glyph="&#xE72B;" FontSize="14" />
-                    <TextBlock Text="Back" />
+                    <TextBlock x:Name="BackText" Text="Back" />
                 </StackPanel>
             </Button>
             <TextBlock x:Name="HeaderText" Grid.Column="1" VerticalAlignment="Center"
@@ -36,19 +36,19 @@
                  CanReorderTabs="False" TabWidthMode="SizeToContent"
                  SelectionChanged="Tabs_SelectionChanged">
             <TabView.TabItems>
-                <TabViewItem Header="CPU" IsClosable="False">
+                <TabViewItem x:Name="CpuTab" Header="CPU" IsClosable="False">
                     <controls:ChartPanel x:Name="CpuPanel" />
                 </TabViewItem>
-                <TabViewItem Header="Memory" IsClosable="False">
+                <TabViewItem x:Name="MemoryTab" Header="Memory" IsClosable="False">
                     <controls:ChartPanel x:Name="MemoryPanel" />
                 </TabViewItem>
-                <TabViewItem Header="Disk" IsClosable="False">
+                <TabViewItem x:Name="DiskTab" Header="Disk" IsClosable="False">
                     <controls:ChartPanel x:Name="DiskPanel" />
                 </TabViewItem>
-                <TabViewItem Header="Network" IsClosable="False">
+                <TabViewItem x:Name="NetworkTab" Header="Network" IsClosable="False">
                     <controls:ChartPanel x:Name="NetPanel" />
                 </TabViewItem>
-                <TabViewItem Header="Processes" IsClosable="False">
+                <TabViewItem x:Name="ProcessesTab" Header="Processes" IsClosable="False">
                     <Grid RowSpacing="4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -63,10 +63,10 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="3*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Process" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1" Text="PID" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="2" Text="Memory" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="3" Text="Path" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ProcessHeader" Text="Process" FontWeight="SemiBold" />
+                                <TextBlock x:Name="PidHeader" Grid.Column="1" Text="PID" FontWeight="SemiBold" />
+                                <TextBlock x:Name="MemoryHeader" Grid.Column="2" Text="Memory" FontWeight="SemiBold" />
+                                <TextBlock x:Name="PathHeader" Grid.Column="3" Text="Path" FontWeight="SemiBold" />
                             </Grid>
                         </Border>
                         <ListView x:Name="ProcessList" Grid.Row="1" SelectionMode="None">
