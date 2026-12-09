@@ -1,7 +1,16 @@
 # ResourceMonitor
 
+[![build](https://github.com/bookspirit/resource-monitor/actions/workflows/build.yml/badge.svg)](https://github.com/bookspirit/resource-monitor/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/bookspirit/resource-monitor?sort=semver)](https://github.com/bookspirit/resource-monitor/releases)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com)
+
 A lightweight Windows application for viewing live system resource usage — CPU,
 memory, disk and network — in a Windows Resource Manager–style dashboard.
+
+| Dashboard | Detail |
+| --- | --- |
+| ![Dashboard](docs/images/dashboard.png) | ![Detail](docs/images/detail.png) |
 
 > **Project status**
 > The original **1.0** line is a legacy WPF / .NET Framework 4.8 application and is
