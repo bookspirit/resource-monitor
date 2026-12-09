@@ -36,7 +36,7 @@ jobs:
           "ResourceMonitor-${{ github.ref_name }}-win-x64.zip"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: ResourceMonitor ${{ github.ref_name }}
           body_path: docs/release-notes/${{ github.ref_name }}.md
