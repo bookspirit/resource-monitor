@@ -1,0 +1,70 @@
+name: release 1.0 (legacy)
+
+# Builds the legacy .NET Framework 4.8 application from the v1.0.0 tag and
+# attaches the compiled win-x64 binaries to the existing v1.0.0 release.
+#
+# Run it manually from Actions -> "release 1.0 (legacy)" -> Run workflow.
+# It is intentionally not triggered by tags: the v1.0.0 commit predates CI.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-legacy:
+    name: Build legacy 1.0 binaries
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout v1.0.0
+        uses: actions/checkout@v4
+        with:
+          ref: v1.0.0
+          fetch-depth: 0
+
+      - name: Use the current release notes from main
+        shell: pwsh
+        run: |
+          git show origin/main:docs/release-notes/v1.0.0.md |
+            Set-Content release-notes.md -Encoding utf8
+
+      - name: Patch legacy project references
+        shell: pwsh
+        run: |
+          # The 1.0 tree references a non-existent Tool\Tool.csproj; the actual
+          # library lives at Utility\ResourceUtility.csproj.
+          $project = "Monitor/ResourceMonitor.csproj"
+          $content = Get-Content $project -Raw
+          $content = $content -replace '\.\.\\Tool\\Tool\.csproj', '..\Utility\ResourceUtility.csproj'
+          # Stale reference to a package that was never restored and is unused.
+          $content = $content -replace '(?s)\s*<Reference Include="System\.Windows\.Interactivity[^>]*>.*?</Reference>', ''
+          Set-Content -Path $project -Value $content -Encoding utf8
+
+      - name: Restore NuGet packages
+        run: nuget restore Monitor\ResourceMonitor.csproj -PackagesDirectory packages
+
+      - name: Build (Release, x64)
+        shell: pwsh
+        run: |
+          msbuild Monitor\ResourceMonitor.csproj `
+            /p:Configuration=Release `
+            /p:Platform="Any CPU" `
+            /v:m
+
+      - name: Create archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path Monitor/bin/Release/* `
+            -DestinationPath ResourceMonitor-1.0.0-win-x64.zip
+
+      - name: Upload asset to the v1.0.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: ResourceMonitor 1.0.0
+          body_path: release-notes.md
+          files: ResourceMonitor-1.0.0-win-x64.zip
+          draft: false
+          prerelease: false
