@@ -65,7 +65,7 @@ jobs:
         run: |
           msbuild Monitor\ResourceMonitor.csproj `
             /p:Configuration=Release `
-            /p:Platform="Any CPU" `
+            /p:Platform=AnyCPU `
             /v:m
 
       - name: Create archive
