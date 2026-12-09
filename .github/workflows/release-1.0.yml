@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout v1.0.0
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: v1.0.0
           fetch-depth: 0
