@@ -12,6 +12,8 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 | --- | --- |
 | ![Dashboard](docs/images/dashboard.png) | ![Detail](docs/images/detail.png) |
 
+*Screenshots use illustrative sample data (no real IP, MAC or host information).*
+
 > **Project status**
 > The original **1.0** line is a legacy WPF / .NET Framework 4.8 application and is
 > tagged [`v1.0.0`](https://github.com/bookspirit/resource-monitor/releases/tag/v1.0.0).

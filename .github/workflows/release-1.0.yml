@@ -3,11 +3,15 @@ name: release 1.0 (legacy)
 # Builds the legacy .NET Framework 4.8 application from the v1.0.0 tag and
 # attaches the compiled win-x64 binaries to the existing v1.0.0 release.
 #
-# Run it manually from Actions -> "release 1.0 (legacy)" -> Run workflow.
-# It is intentionally not triggered by tags: the v1.0.0 commit predates CI.
+# Run it manually from Actions -> "release 1.0 (legacy)" -> Run workflow,
+# or push a `legacy-1.0*` tag. The job always checks out the v1.0.0 tag itself;
+# the v1.0.0 commit predates CI so it cannot trigger its own workflow.
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'legacy-1.0*'
 
 permissions:
   contents: write
@@ -52,6 +56,9 @@ jobs:
 
       - name: Restore NuGet packages
         run: nuget restore Monitor\ResourceMonitor.csproj -PackagesDirectory packages
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
 
       - name: Build (Release, x64)
         shell: pwsh
