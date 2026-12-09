@@ -7,56 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+## [2.0.0] - 2026-12-09
 
-- Converted the solution to SDK-style projects targeting **.NET 10**
-  (`net10.0-windows`), replacing the legacy .NET Framework 4.8 projects.
-- Reorganised the repository into a standard `src/` · `tests/` · `tools/` · `docs/`
-  layout.
-- Introduced `global.json` (pinned SDK), `Directory.Build.props`,
-  `Directory.Packages.props` (central package management) and `.editorconfig`.
-- Migrated dependencies from `packages.config` to `PackageReference`.
-- Renamed the `Utility` library to **`ResourceMonitor.Core`**
-  (namespace `ResourceMonitor.Core`) and the `Test` console to
-  `tools/ResourceMonitor.Diagnostics`.
-- Removed unused MahApps.Metro / ControlzEx / XAML Behaviors references.
-
-### Fixed
-
-- Repaired the broken `Tool`/`Utility` project reference so the solution builds.
-- Removed the `Properties` resource/settings boilerplate and framework-specific
-  `App.config` binding redirects (no longer needed).
+The modernisation release: a complete rebuild on current .NET with a WinUI 3
+interface.
 
 ### Added
 
-- `tests/ResourceMonitor.Core.Tests` xUnit test project.
+- **WinUI 3 dashboard** with CPU, memory, disk and network cards and native
+  determinate progress rings.
+- **Detail page** with per-resource rolling history charts and a live process list
+  (name, PID, working-set memory, executable path).
+- `MonitorService` background refresh with a two-second timer.
+- `tests/ResourceMonitor.Core.Tests` xUnit test project (12 tests).
+- GitHub Actions **build/test** and **release** workflows.
+- Repository documentation: `CONTRIBUTING.md`, `SECURITY.md`,
+  `CODE_OF_CONDUCT.md`, issue/PR templates, `docs/ARCHITECTURE.md`.
 
-### Changed (WinUI milestone)
+### Changed
 
-- Rebuilt the desktop UI with **WinUI 3** (Windows App SDK 2.7), replacing WPF.
-  The app is an unpackaged, self-contained `win-x64` build.
-- Replaced the legacy `LiveCharts 0.9.x` dependency with **LiveCharts2**
-  (`LiveChartsCore.SkiaSharpView.WinUI` 2.2) rolling-history line charts.
-- Dashboard resource cards now use native determinate `ProgressRing` indicators.
-- Process list now comes from a fast `Win32_Process` query and shows PID,
-  working-set memory and executable path.
-- Moved all WMI / performance-counter work onto a background timer so startup and
-  the UI never block.
+- All projects converted to **SDK-style** projects targeting `net10.0-windows`.
+- Application rebuilt with **WinUI 3** (Windows App SDK 2.7), unpackaged and
+  self-contained for `win-x64`.
+- Charting upgraded from `LiveCharts 0.9.7` to **LiveCharts2**
+  (`LiveChartsCore.SkiaSharpView.WinUI 2.2`).
+- Repository reorganised into the standard `src/`, `tests/`, `tools/`, `docs/`
+  layout.
+- Renamed the `Utility` library to **`ResourceMonitor.Core`**.
+- Adopted central package management, `Directory.Build.props`, `global.json`
+  (pinned SDK) and `.editorconfig`.
+- Dependencies moved from `packages.config` to `PackageReference`.
+- Moved the exploratory `Test` console to `tools/ResourceMonitor.Diagnostics`.
 
-### Fixed (performance & robustness)
+### Fixed
 
-- `Util` counters are created lazily and each sample is fault tolerant.
-- Network performance-counter instances are resolved by normalising
-  `(` `)` `#` to `[` `]` `_`, fixing the "instance does not exist" error.
-- Physical memory is read through `GlobalMemoryStatusEx`, which is faster and more
-  reliable than the `Memory\Available Bytes` counter.
+- Repaired the broken `Tool`/`Utility` project reference that prevented the 1.0
+  solution from building.
+- Metric collection no longer blocks the UI thread during startup or refresh.
+- Performance counters are created lazily and are fault tolerant.
+- Network performance-counter instance names are normalised, fixing
+  `Instance '...' does not exist in the specified Category`.
+- Physical memory is read via `GlobalMemoryStatusEx` for reliability.
 - Disk partition enumeration is consistent and guards against missing drives.
+- Process list collection replaced an extremely slow `MainModule` lookup with a
+  fast `Win32_Process` query.
 
 ### Removed
 
-- Legacy WPF views, controls, converters and the background `WatcherThread`.
-
-
+- Legacy WPF views, controls, converters and `WatcherThread`.
+- Unused `MahApps.Metro`, `ControlzEx` and `Microsoft.Xaml.Behaviors.Wpf`
+  dependencies.
+- `Properties/Resources`, `Properties/Settings` and framework `App.config`
+  boilerplate.
 
 ## [1.0.0] - 2026-12-09
 
@@ -85,5 +87,6 @@ application as it existed before the modernisation work.
   separately.
 - No automated tests, CI or packaging.
 
-[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/bookspirit/resource-monitor/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/bookspirit/resource-monitor/releases/tag/v1.0.0

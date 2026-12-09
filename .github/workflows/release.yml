@@ -1,0 +1,45 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish and release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish (self-contained win-x64)
+        run: >
+          dotnet publish src/ResourceMonitor.App/ResourceMonitor.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -o publish
+
+      - name: Create archive
+        shell: pwsh
+        run: >
+          Compress-Archive -Path publish/* -DestinationPath
+          "ResourceMonitor-${{ github.ref_name }}-win-x64.zip"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ResourceMonitor ${{ github.ref_name }}
+          body_path: docs/release-notes/${{ github.ref_name }}.md
+          files: ResourceMonitor-${{ github.ref_name }}-win-x64.zip
+          draft: false
+          prerelease: false

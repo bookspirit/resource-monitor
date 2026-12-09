@@ -268,3 +268,7 @@ TestResults/
 .idea/
 *.DotSettings.user
 .vscode/
+
+# Release artifacts
+publish/
+*.zip
