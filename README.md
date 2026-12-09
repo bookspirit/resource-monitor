@@ -6,24 +6,25 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 > **Project status**
 > The original **1.0** line is a legacy WPF / .NET Framework 4.8 application and is
 > tagged [`v1.0.0`](https://github.com/bookspirit/resource-monitor/releases/tag/v1.0.0).
-> The repository is now being modernised: projects target the current .NET
-> (`net10.0-windows`) and the UI is being rebuilt with **WinUI 3** for the
-> upcoming **2.0** release.
+> The repository now runs on the current .NET (`net10.0-windows`) with a **WinUI 3**
+> interface and is being prepared for the **2.0** release.
 
 ## Features
 
 - **CPU** — usage, model, core count and frequency.
-- **Memory** — total and used physical memory.
-- **Disk** — partition capacity, combined usage, throughput and IOPS.
-- **Network** — adapter, MAC / IPv4 / IPv6, send and receive rates.
-- **Processes** — live list with memory usage and description.
-- **Charts** — historical and doughnut visualisations.
-- Automatic refresh every two seconds.
+- **Memory** — total, used and free physical memory.
+- **Disk** — partition capacity, combined usage and partition count.
+- **Network** — adapter, MAC / IPv4 addresses and link utilisation.
+- **Processes** — live list with PID, working-set memory and executable path.
+- **Live charts** — rolling history line charts (LiveCharts2) on the detail page.
+- Automatic background refresh every two seconds.
 
 ## Requirements
 
 - Windows 10 1809 or later (x64).
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) (pinned by `global.json`).
+- No separate Windows App SDK runtime install is required — the app is built
+  self-contained.
 
 ## Getting started
 
@@ -43,7 +44,7 @@ dotnet run --project src/ResourceMonitor.App -c Release
 ```
 .
 ├─ src/
-│  ├─ ResourceMonitor.App/        # WPF desktop application (UI)
+│  ├─ ResourceMonitor.App/        # WinUI 3 desktop application (UI)
 │  └─ ResourceMonitor.Core/       # Resource models + Windows metric collection
 ├─ tests/
 │  └─ ResourceMonitor.Core.Tests/ # xUnit unit tests
@@ -61,18 +62,18 @@ dotnet run --project src/ResourceMonitor.App -c Release
 
 | Area | Choice |
 | --- | --- |
-| Runtime | .NET 10 (`net10.0-windows`) |
-| UI | WPF (transitional; WinUI 3 in 2.0) |
-| Charts | LiveCharts (transitional; LiveCharts2 in 2.0) |
-| Metrics | WMI (`System.Management`) + `PerformanceCounter` |
+| Runtime | .NET 10 (`net10.0-windows10.0.19041.0`) |
+| UI | WinUI 3 (Windows App SDK 2.7) |
+| Charts | LiveCharts2 (`LiveChartsCore.SkiaSharpView.WinUI`) |
+| Metrics | WMI (`System.Management`) + `PerformanceCounter` + Win32 memory API |
 | Tests | xUnit |
-| Packaging | Central package management |
+| Packaging | Central package management, self-contained unpackaged app |
 
 ## Roadmap
 
 - [x] **1.0** — legacy WPF baseline (`.NET Framework 4.8`).
 - [x] Move to SDK-style projects on current .NET and a standard solution layout.
-- [ ] Rebuild the UI with **WinUI 3** and upgrade charting to a current library.
+- [x] Rebuild the UI with **WinUI 3** and upgrade charting to LiveCharts2.
 - [ ] **2.0** — GitHub automation, docs, packaging and release.
 
 ## License

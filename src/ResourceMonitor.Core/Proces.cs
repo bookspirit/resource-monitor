@@ -1,23 +1,32 @@
-
 namespace ResourceMonitor.Core
 {
     /// <summary>
-    /// 进程模型类
+    /// Process model.
     /// </summary>
     public class Proces
     {
         /// <summary>
-        /// 进程名
+        /// Process name (without the executable extension).
         /// </summary>
         public string Name { get; set; }
 
         /// <summary>
-        /// 进程分配内存大小
+        /// Operating-system process identifier.
+        /// </summary>
+        public int ProcessId { get; set; }
+
+        /// <summary>
+        /// Working-set memory in bytes.
         /// </summary>
         public long Memory { get; set; }
 
         /// <summary>
-        /// 进程描述
+        /// Executable path, when it can be resolved.
+        /// </summary>
+        public string Path { get; set; }
+
+        /// <summary>
+        /// Human-readable description. Falls back to the process name.
         /// </summary>
         public string Description { get; set; }
     }

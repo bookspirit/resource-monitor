@@ -7,8 +7,9 @@
 
   <ItemGroup>
     <!-- Application -->
-    <PackageVersion Include="LiveCharts" Version="0.9.7" />
-    <PackageVersion Include="LiveCharts.Wpf" Version="0.9.7" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageVersion Include="LiveChartsCore.SkiaSharpView.WinUI" Version="2.2.0" />
 
     <!-- Core -->
     <PackageVersion Include="System.Management" Version="10.0.16" />

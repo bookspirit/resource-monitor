@@ -2,19 +2,27 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>ResourceMonitor</RootNamespace>
     <AssemblyName>ResourceMonitor</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\sm_icon.ico</ApplicationIcon>
-    <!-- LiveCharts 0.9.x ships .NET Framework assemblies only. It still runs on the
-         WPF desktop runtime; it is replaced by LiveCharts2 in the WinUI milestone. -->
-    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Unpackaged (no MSIX required) and self-contained: bundles the Windows App SDK runtime. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LiveCharts" />
-    <PackageReference Include="LiveCharts.Wpf" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,8 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\sm_icon.ico" />
-    <SplashScreen Include="Assets\splash.ico" />
+    <Content Include="Assets\sm_icon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

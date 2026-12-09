@@ -64,9 +64,9 @@ namespace ResourceMonitor.Core
             MemoryInfo.UsedMemory = Util.GetMemoryUsed();
             DiskInfo.DiskRSpeed = Util.GetDiskIOSpeed();
             DiskInfo.DiskWSpeed = Util.GetDiskDIOSpeed();
+            ProcessInfo = Util.GetProcessList();
             NetInfo.DataInSpeed = Util.GetNetworkIn();
             NetInfo.DataOutSpeed = Util.GetNetworkOut();
-            ProcessInfo = Util.GetProcessList();
         }
 
         /// <summary>

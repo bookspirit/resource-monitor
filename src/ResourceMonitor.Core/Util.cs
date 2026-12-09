@@ -1,453 +1,490 @@
 using System;
-using System.Management;
-using System.IO;
-using System.Net;
-using System.Diagnostics;
-using System.Net.NetworkInformation;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 
 namespace ResourceMonitor.Core
 {
+    /// <summary>
+    /// Windows system-information provider. All performance counters are created
+    /// lazily and every sample is fault tolerant: a failing counter yields a neutral
+    /// value instead of breaking the whole refresh cycle.
+    /// </summary>
     public static class Util
     {
-        static ManagementObjectSearcher searcher;
-        static PerformanceCounter ProcessorCounter;
-        static PerformanceCounter MemoryCounter;
-        static PerformanceCounter DiskIOCounter;
-        static PerformanceCounter DiskDIOCounter;
-        static PerformanceCounter DiskDWCounter;
-        static PerformanceCounter DiskDRCounter;
-        static PerformanceCounter dataSentCounter;
-        static PerformanceCounter dataReceiveCounter;
-        static PerformanceCounter bandwidthCounter;
+        private static readonly object CounterGate = new object();
 
-        static Util()
-        {
-            searcher = new ManagementObjectSearcher();
-            ProcessorCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
-            MemoryCounter = new PerformanceCounter("Memory", "Available Bytes");
-            DiskIOCounter = new PerformanceCounter("PhysicalDisk", "Disk Transfers/sec", "_Total");
-            DiskDIOCounter = new PerformanceCounter("PhysicalDisk", "Disk Bytes/sec", "_Total");
-            DiskDRCounter = new PerformanceCounter("PhysicalDisk", "Disk Read Bytes/sec", "_Total");
-            DiskDWCounter = new PerformanceCounter("PhysicalDisk", "Disk Write Bytes/sec", "_Total");
-            dataSentCounter = new PerformanceCounter("Network Interface", "Bytes Sent/sec",GetActiveNetcard());
-            dataReceiveCounter = new PerformanceCounter("Network Interface", "Bytes Received/sec",GetActiveNetcard());
-            bandwidthCounter = new PerformanceCounter("Network Interface", "Current Bandwidth", GetActiveNetcard());
-        }
+        private static ManagementObjectSearcher _searcher;
+
+        private static PerformanceCounter _processorCounter;
+        private static PerformanceCounter _diskTransfersCounter;
+        private static PerformanceCounter _diskBytesCounter;
+        private static PerformanceCounter _diskReadCounter;
+        private static PerformanceCounter _diskWriteCounter;
+        private static PerformanceCounter _dataSentCounter;
+        private static PerformanceCounter _dataReceiveCounter;
+        private static PerformanceCounter _bandwidthCounter;
+
+        private static bool _networkInstanceResolved;
+        private static string _networkInstance;
 
         /// <summary>
-        ///  WMI通用查询方法
+        /// WMI generic query helper.
         /// </summary>
-        /// <param name="property"></param>
-        /// <param name="classKey"></param>
-        /// <returns></returns>
-        private static Object WMIQuery(string property, string classKey)
+        private static object WMIQuery(string property, string classKey)
         {
-            searcher.Query = new SelectQuery("SELECT " + property + " FROM " + classKey);
-            ManagementObjectCollection.ManagementObjectEnumerator en = searcher.Get().GetEnumerator();
-            if (en.MoveNext() && en.Current.Properties.Count > 0)
+            try
             {
-                object rel = en.Current.Properties[property].Value;
-                en.Dispose();
-                return rel;
+                _searcher ??= new ManagementObjectSearcher();
+                _searcher.Query = new SelectQuery("SELECT " + property + " FROM " + classKey);
+                using var results = _searcher.Get();
+                using var enumerator = results.GetEnumerator();
+                if (enumerator.MoveNext() && enumerator.Current.Properties.Count > 0)
+                {
+                    return enumerator.Current.Properties[property].Value;
+                }
             }
+            catch
+            {
+                // WMI is unavailable or the class is missing; fall back to null.
+            }
+
             return null;
         }
 
+        private static float Sample(ref PerformanceCounter counter, string category, string name, string instance = null)
+        {
+            try
+            {
+                if (counter == null)
+                {
+                    lock (CounterGate)
+                    {
+                        counter ??= instance == null
+                            ? new PerformanceCounter(category, name)
+                            : new PerformanceCounter(category, name, instance, true);
+                    }
+                }
+
+                return counter.NextValue();
+            }
+            catch
+            {
+                return 0f;
+            }
+        }
+
         /// <summary>
-        /// 获取CPU核心数量
+        /// Gets the CPU core count.
         /// </summary>
-        /// <returns></returns>
         public static int GetCpuCoreCount()
         {
             return Environment.ProcessorCount;
         }
 
         /// <summary>
-        /// 获取CPU主频速度
+        /// Gets the maximum CPU clock speed in MHz.
         /// </summary>
-        /// <returns></returns>
         public static uint GetCPUSpeed()
         {
-            Object res = WMIQuery("MaxClockSpeed", "Win32_Processor");
-            return res == null ? 0 : Convert.ToUInt32(res);
+            var result = WMIQuery("MaxClockSpeed", "Win32_Processor");
+            return result == null ? 0 : Convert.ToUInt32(result);
         }
 
         /// <summary>
-        /// 获取CPU型号信息
+        /// Gets the CPU model name.
         /// </summary>
-        /// <returns></returns>
         public static string GetCpuType()
         {
-            Object res = WMIQuery("Name", "Win32_Processor");
-            return res == null ? "Unknown" : res.ToString();
+            var result = WMIQuery("Name", "Win32_Processor");
+            return result == null ? "Unknown" : result.ToString();
         }
 
         /// <summary>
-        /// 获取CPU使用率
+        /// Gets the total CPU usage percentage.
         /// </summary>
-        /// <returns></returns>
         public static float GetCpuPerformance()
         {
-            return ProcessorCounter.NextValue();
-
+            return Sample(ref _processorCounter, "Processor", "% Processor Time", "_Total");
         }
 
         /// <summary>
-        /// 获取内存总量
+        /// Gets the total physical memory in bytes.
         /// </summary>
-        /// <returns></returns>
         public static ulong GetMemoryTotal()
         {
-            Object res = WMIQuery("TotalPhysicalMemory", "Win32_ComputerSystem");
-            return res == null ? 0 : Convert.ToUInt64(res);
+            if (TryGetMemoryStatus(out var status))
+            {
+                return status.ullTotalPhys;
+            }
+
+            var result = WMIQuery("TotalPhysicalMemory", "Win32_ComputerSystem");
+            return result == null ? 0 : Convert.ToUInt64(result);
         }
 
         /// <summary>
-        /// 获取已用内存量，返回单位为KB
+        /// Gets the used physical memory in bytes.
         /// </summary>
-        /// <returns></returns>
         public static ulong GetMemoryUsed()
         {
-            return Convert.ToUInt64(GetMemoryTotal() - MemoryCounter.NextValue());
+            if (TryGetMemoryStatus(out var status) && status.ullTotalPhys >= status.ullAvailPhys)
+            {
+                return status.ullTotalPhys - status.ullAvailPhys;
+            }
+
+            return 0;
+        }
+
+        private static bool TryGetMemoryStatus(out MEMORYSTATUSEX status)
+        {
+            status = new MEMORYSTATUSEX
+            {
+                dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>()
+            };
+
+            return GlobalMemoryStatusEx(ref status);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORYSTATUSEX
+        {
+            public uint dwLength;
+            public uint dwMemoryLoad;
+            public ulong ullTotalPhys;
+            public ulong ullAvailPhys;
+            public ulong ullTotalPageFile;
+            public ulong ullAvailPageFile;
+            public ulong ullTotalVirtual;
+            public ulong ullAvailVirtual;
+            public ulong ullAvailExtendedVirtual;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+
+        private static DriveInfo[] GetFixedDrives()
+        {
+            return DriveInfo.GetDrives()
+                .Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)
+                .ToArray();
         }
 
         /// <summary>
-        /// 获取分区总容量
+        /// Gets the total size of every fixed partition.
         /// </summary>
-        /// <returns></returns>
         public static ulong[] GetPartionTotal()
         {
-            var drive = DriveInfo.GetDrives();
-            ulong[] totals = new ulong[drive.Length];
-            int size = 0;
-            for (int i = 0; i < drive.Length; i++)
-            {
-                if (drive[i].DriveType == DriveType.Fixed)
-                {
-                    totals[size] = Convert.ToUInt64(drive[i].TotalSize);
-                    size ++ ;
-                }
-            }
-            Array.Resize(ref totals, size);
-            return totals;
+            return GetFixedDrives()
+                .Select(drive => Convert.ToUInt64(drive.TotalSize))
+                .ToArray();
         }
 
         /// <summary>
-        /// 获取分区已用容量
+        /// Gets the used size of every fixed partition.
         /// </summary>
-        /// <returns></returns>
         public static ulong[] GetPartionUsed()
         {
-            var drive = DriveInfo.GetDrives();
-            ulong[] used = new ulong[drive.Length];
-            for (int i = 0; i < drive.Length; i++)
-            {
-                if (drive[i].DriveType == DriveType.Fixed)
-                {
-                    used[i] = Convert.ToUInt64(drive[i].TotalSize - drive[i].AvailableFreeSpace);
-                }
-            }
-            return used;
+            return GetFixedDrives()
+                .Select(drive => Convert.ToUInt64(drive.TotalSize - drive.AvailableFreeSpace))
+                .ToArray();
         }
 
         /// <summary>
-        /// 获取磁盘总容量
+        /// Gets the total disk size in bytes.
         /// </summary>
-        /// <returns></returns>
         public static ulong GetDiskTotal()
         {
-            ulong[] all = GetPartionTotal();
-            ulong total = 0;
-            foreach (ulong it in all)
-            {
-                total += it;
-            }
-            return total;
+            return GetPartionTotal().Aggregate(0UL, (total, size) => total + size);
         }
 
         /// <summary>
-        /// 获取磁盘已用容量
+        /// Gets the used disk size in bytes.
         /// </summary>
-        /// <returns></returns>
         public static ulong GetDiskUsed()
         {
-            ulong[] all = GetPartionUsed();
-            ulong used = 0;
-            foreach (ulong it in all)
-            {
-                used += it;
-            }
-            return used;
+            return GetPartionUsed().Aggregate(0UL, (total, size) => total + size);
         }
 
         /// <summary>
-        /// 获取分区文件系统格式
+        /// Gets the file-system format of every fixed partition.
         /// </summary>
-        /// <returns></returns>
         public static string[] GetDriveFormat()
         {
-            var drive = DriveInfo.GetDrives();
-            string[] formats = new string[drive.Length];
-            for (int i = 0; i < drive.Length; i++)
-            {
-                if (drive[i].DriveType==DriveType.Fixed)
-                {
-                    formats[i] = drive[i].DriveFormat;
-                }
-            }
-            return formats;
+            return GetFixedDrives()
+                .Select(drive => drive.DriveFormat)
+                .Where(format => !string.IsNullOrWhiteSpace(format))
+                .ToArray();
         }
 
         /// <summary>
-        /// 假装磁盘就一个分区，获取第一个可用分区的分区格式
+        /// Gets the file-system format of the first fixed partition.
         /// </summary>
-        /// <returns></returns>
         public static string GetDiskFormat()
         {
-            string[] formats = GetDriveFormat();
-            if (formats.Length > 0)
-            {
-                return formats[2];
-            }
-            return "";
+            return GetDriveFormat().FirstOrDefault() ?? string.Empty;
         }
 
         /// <summary>
-        /// 获取磁盘写入速率
+        /// Gets the disk write throughput in bytes per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetDiskWSpeed()
         {
-            return Convert.ToUInt32(DiskDWCounter.NextValue());
+            return ToUInt32(Sample(ref _diskWriteCounter, "PhysicalDisk", "Disk Write Bytes/sec", "_Total"));
         }
 
         /// <summary>
-        /// 获取磁盘读取速率
+        /// Gets the disk read throughput in bytes per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetDiskRSpeed()
         {
-            return Convert.ToUInt32(DiskDRCounter.NextValue());
+            return ToUInt32(Sample(ref _diskReadCounter, "PhysicalDisk", "Disk Read Bytes/sec", "_Total"));
         }
 
         /// <summary>
-        /// 获取磁盆读写速率
+        /// Gets the combined disk throughput in bytes per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetDiskDIOSpeed()
         {
-            return Convert.ToUInt32(DiskDIOCounter.NextValue());
+            return ToUInt32(Sample(ref _diskBytesCounter, "PhysicalDisk", "Disk Bytes/sec", "_Total"));
         }
 
         /// <summary>
-        /// 获取磁盘IOPS
+        /// Gets the disk transfer rate in operations per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetDiskIOSpeed()
         {
-            return Convert.ToUInt32(DiskIOCounter.NextValue());
+            return ToUInt32(Sample(ref _diskTransfersCounter, "PhysicalDisk", "Disk Transfers/sec", "_Total"));
         }
 
         /// <summary>
-        /// 获取网卡型号
+        /// Gets the description of the active network adapter.
         /// </summary>
-        /// <returns></returns>
         public static string GetNetCardType()
         {
-            //string path = "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}\\";
-            //var interfaces = NetworkInterface.GetAllNetworkInterfaces();
-            //List<string> cards = new List<string>();
-            //foreach (var adapter in interfaces)
-            //{
-            //    string key = path + adapter.Id + "\\Connection";
-            //    RegistryKey rk = Registry.LocalMachine.OpenSubKey(key, false);
-            //    if (rk != null)
-            //    {
-            //        string pnpInstanceID = rk.GetValue("PnpInstanceID", "").ToString();
-            //        if (pnpInstanceID.Length > 3 && pnpInstanceID.Substring(0, 3) == "PCI")
-            //        {
-            //            cards.Add(adapter.Description);
-            //        }
-            //    }
-            //}
-            //return cards;
-            
-            foreach (NetworkInterface inter in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if ((inter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
-                    inter.OperationalStatus == OperationalStatus.Up)
-                {
-                    return inter.Description;
-                }
-            }
-            return "";
-
+            return GetActiveNetworkInterface()?.Description ?? string.Empty;
         }
 
         /// <summary>
-        /// 获取网卡MAC地址
+        /// Gets the MAC address of the active network adapter.
         /// </summary>
-        /// <returns></returns>
         public static string GetMACAddress()
         {
-            //string path = "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}\\";
-            //var interfaces = NetworkInterface.GetAllNetworkInterfaces();
-            //List<string> macs = new List<string>();
-            //foreach (var adapter in interfaces)
-            //{
-            //    string key = path + adapter.Id + "\\Connection";
-            //    RegistryKey rk = Registry.LocalMachine.OpenSubKey(key, false);
-            //    if (rk != null)
-            //    {
-            //        string pnpInstanceID = rk.GetValue("PnpInstanceID", "").ToString();
-            //        if (pnpInstanceID.Length > 3 && pnpInstanceID.Substring(0, 3) == "PCI")
-            //        {
-            //            string mac = adapter.GetPhysicalAddress().ToString();
-
-            //            macs.Add(mac);
-            //        }
-            //    }
-            //}
-            //return macs;
-
-            NetworkInterface[] interfaces = NetworkInterface.GetAllNetworkInterfaces();
-            foreach (NetworkInterface inter in interfaces)
-            {
-                if ((inter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
-                    inter.OperationalStatus == OperationalStatus.Up)
-                {
-                    return inter.GetPhysicalAddress().ToString();
-                }
-            }
-            return "";
-
+            return GetActiveNetworkInterface()?.GetPhysicalAddress().ToString() ?? string.Empty;
         }
 
         /// <summary>
-        /// 获取本机IPV4地址
+        /// Gets the local IPv4 address.
         /// </summary>
-        /// <returns></returns>
         public static string GetIPV4Address()
         {
-            IPHostEntry myEntry = Dns.GetHostEntry(Dns.GetHostName());
-            foreach (IPAddress add in myEntry.AddressList)
+            try
             {
-                if (add.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
-                {
-                    return add.ToString();
-                }
+                return Dns.GetHostEntry(Dns.GetHostName())
+                    .AddressList
+                    .FirstOrDefault(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                    ?.ToString() ?? string.Empty;
             }
-            return "";
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         /// <summary>
-        /// 获取本机IPV6地址
+        /// Gets the local IPv6 address.
         /// </summary>
-        /// <returns></returns>
         public static string GetIPV6Address()
         {
-            IPHostEntry myEntry = Dns.GetHostEntry(Dns.GetHostName());
-            foreach (IPAddress add in myEntry.AddressList)
+            try
             {
-                if (add.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
-                {
-                    return add.ToString();
-                }
+                return Dns.GetHostEntry(Dns.GetHostName())
+                    .AddressList
+                    .FirstOrDefault(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+                    ?.ToString() ?? string.Empty;
             }
-            return "";
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static NetworkInterface GetActiveNetworkInterface()
+        {
+            try
+            {
+                return NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(adapter =>
+                        (adapter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
+                         adapter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
+                         adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
+                        adapter.OperationalStatus == OperationalStatus.Up)
+                    .FirstOrDefault();
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         /// <summary>
-        /// 获取当前正在使用的网卡
+        /// Gets the description of the adapter used for performance counters.
         /// </summary>
-        /// <returns></returns>
         public static string GetActiveNetcard()
         {
-            NetworkInterface[] interfaces = NetworkInterface.GetAllNetworkInterfaces();
-            foreach (NetworkInterface inter in interfaces)
-            {
-                if ((inter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Ethernet||
-                    inter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)&&
-                    inter.OperationalStatus == OperationalStatus.Up)
-                {
-                    return inter.Description.Replace("#","_");
-                }
-            }
-            return null;
+            return GetActiveNetworkInterface()?.Description;
         }
 
         /// <summary>
-        /// 获取当前带宽
+        /// Gets the current network bandwidth in bits per second.
         /// </summary>
-        /// <param name="networkCard"></param>
-        /// <returns></returns>
         public static float GetNetworkBandWidth()
         {
-           return bandwidthCounter.NextValue();
+            var instance = ResolveNetworkInstance();
+            return instance == null ? 0f : Sample(ref _bandwidthCounter, "Network Interface", "Current Bandwidth", instance);
         }
 
         /// <summary>
-        /// 获取当前网络接受速率
+        /// Gets the current network receive rate in bytes per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetNetworkIn()
         {
-            if(dataReceiveCounter.InstanceName != null)
-            {
-                return Convert.ToUInt32(dataReceiveCounter.NextValue());
-            }
-            return 0;
+            var instance = ResolveNetworkInstance();
+            return instance == null
+                ? 0
+                : ToUInt32(Sample(ref _dataReceiveCounter, "Network Interface", "Bytes Received/sec", instance));
         }
 
         /// <summary>
-        /// 获取当前网络发送速率
+        /// Gets the current network send rate in bytes per second.
         /// </summary>
-        /// <returns></returns>
         public static uint GetNetworkOut()
         {
-            if (dataSentCounter.InstanceName != null)
-            {
-                return Convert.ToUInt32(dataSentCounter.NextValue());
-            }
-            return 0;
+            var instance = ResolveNetworkInstance();
+            return instance == null
+                ? 0
+                : ToUInt32(Sample(ref _dataSentCounter, "Network Interface", "Bytes Sent/sec", instance));
         }
 
         /// <summary>
-        /// 获取进程信息列表
+        /// Resolves the performance-counter instance name for the active adapter.
+        /// Counter instance names replace characters such as <c>(</c>, <c>)</c> and
+        /// <c>#</c> with <c>[</c>, <c>]</c> and <c>_</c>.
         /// </summary>
-        /// <returns></returns>
-        public static List<Proces> GetProcessList()
+        private static string ResolveNetworkInstance()
         {
-            List<Proces> res = new List<Proces>();
-
-            Process[] pcs = Process.GetProcesses();
-            foreach(var pc in pcs)
+            if (_networkInstanceResolved)
             {
-                Proces p = new Proces { Name = pc.ProcessName, Memory = pc.PagedMemorySize64 };
+                return _networkInstance;
+            }
+
+            lock (CounterGate)
+            {
+                if (_networkInstanceResolved)
+                {
+                    return _networkInstance;
+                }
+
                 try
                 {
-                    p.Description = pc.MainModule.FileVersionInfo.FileDescription;
+                    var names = new PerformanceCounterCategory("Network Interface").GetInstanceNames();
+                    var description = GetActiveNetworkInterface()?.Description;
+                    if (!string.IsNullOrWhiteSpace(description))
+                    {
+                        var normalized = NormalizeCounterInstanceName(description);
+                        _networkInstance =
+                            names.FirstOrDefault(name => string.Equals(name, normalized, StringComparison.OrdinalIgnoreCase)) ??
+                            names.FirstOrDefault(name => name.StartsWith(normalized, StringComparison.OrdinalIgnoreCase)) ??
+                            names.FirstOrDefault(name =>
+                                NormalizeCounterInstanceName(name).StartsWith(normalized, StringComparison.OrdinalIgnoreCase));
+                    }
+
+                    _networkInstance ??= names.FirstOrDefault();
                 }
-                catch (Exception)
+                catch
                 {
-                    p.Description = pc.ProcessName;
-                }
-                finally
-                {
-                    res.Add(p);
+                    _networkInstance = null;
                 }
 
+                _networkInstanceResolved = true;
+                return _networkInstance;
             }
-            return res;}
-
-
         }
+
+        private static string NormalizeCounterInstanceName(string name)
+        {
+            return name
+                .Replace('#', '_')
+                .Replace('(', '[')
+                .Replace(')', ']');
+        }
+
+        private static uint ToUInt32(float value)
+        {
+            return value <= 0 ? 0 : Convert.ToUInt32(value);
+        }
+
+        /// <summary>
+        /// Gets the current process list.
+        /// </summary>
+        public static List<Proces> GetProcessList()
+        {
+            var result = new List<Proces>();
+
+            // Win32_Process is dramatically faster than opening every process and
+            // reading MainModule/FileVersionInfo (which can take tens of seconds).
+            try
+            {
+                using var searcher = new ManagementObjectSearcher(
+                    "SELECT Name, ProcessId, WorkingSetSize, ExecutablePath FROM Win32_Process");
+
+                foreach (ManagementObject item in searcher.Get())
+                {
+                    var fileName = Convert.ToString(item["Name"]);
+                    var name = System.IO.Path.GetFileNameWithoutExtension(fileName ?? string.Empty);
+
+                    result.Add(new Proces
+                    {
+                        Name = name,
+                        ProcessId = item["ProcessId"] == null ? 0 : Convert.ToInt32(item["ProcessId"]),
+                        Memory = item["WorkingSetSize"] == null ? 0 : Convert.ToInt64(item["WorkingSetSize"]),
+                        Path = Convert.ToString(item["ExecutablePath"]),
+                        Description = name
+                    });
+                }
+            }
+            catch
+            {
+                foreach (var process in Process.GetProcesses())
+                {
+                    result.Add(new Proces
+                    {
+                        Name = process.ProcessName,
+                        ProcessId = SafeProcessId(process),
+                        Memory = process.PagedMemorySize64,
+                        Description = process.ProcessName
+                    });
+                }
+            }
+
+            return result;
+        }
+
+        private static int SafeProcessId(Process process)
+        {
+            try
+            {
+                return process.Id;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+    }
 }

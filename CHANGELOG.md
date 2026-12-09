@@ -31,6 +31,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tests/ResourceMonitor.Core.Tests` xUnit test project.
 
+### Changed (WinUI milestone)
+
+- Rebuilt the desktop UI with **WinUI 3** (Windows App SDK 2.7), replacing WPF.
+  The app is an unpackaged, self-contained `win-x64` build.
+- Replaced the legacy `LiveCharts 0.9.x` dependency with **LiveCharts2**
+  (`LiveChartsCore.SkiaSharpView.WinUI` 2.2) rolling-history line charts.
+- Dashboard resource cards now use native determinate `ProgressRing` indicators.
+- Process list now comes from a fast `Win32_Process` query and shows PID,
+  working-set memory and executable path.
+- Moved all WMI / performance-counter work onto a background timer so startup and
+  the UI never block.
+
+### Fixed (performance & robustness)
+
+- `Util` counters are created lazily and each sample is fault tolerant.
+- Network performance-counter instances are resolved by normalising
+  `(` `)` `#` to `[` `]` `_`, fixing the "instance does not exist" error.
+- Physical memory is read through `GlobalMemoryStatusEx`, which is faster and more
+  reliable than the `Memory\Available Bytes` counter.
+- Disk partition enumeration is consistent and guards against missing drives.
+
+### Removed
+
+- Legacy WPF views, controls, converters and the background `WatcherThread`.
+
+
 
 ## [1.0.0] - 2026-12-09
 
