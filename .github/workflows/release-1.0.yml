@@ -68,7 +68,7 @@ jobs:
             -DestinationPath ResourceMonitor-1.0.0-win-x64.zip
 
       - name: Upload asset to the v1.0.0 release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.0
           name: ResourceMonitor 1.0.0
