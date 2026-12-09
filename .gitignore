@@ -259,3 +259,12 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+# Modern .NET / tooling
+artifacts/
+packages/
+TestResults/
+*.nupkg
+*.snupkg
+.idea/
+*.DotSettings.user
+.vscode/

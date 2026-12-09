@@ -9,8 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Modernising the application: retargeting to the current .NET line and moving to a
-  standard solution layout (see upcoming 2.x releases).
+- Converted the solution to SDK-style projects targeting **.NET 10**
+  (`net10.0-windows`), replacing the legacy .NET Framework 4.8 projects.
+- Reorganised the repository into a standard `src/` · `tests/` · `tools/` · `docs/`
+  layout.
+- Introduced `global.json` (pinned SDK), `Directory.Build.props`,
+  `Directory.Packages.props` (central package management) and `.editorconfig`.
+- Migrated dependencies from `packages.config` to `PackageReference`.
+- Renamed the `Utility` library to **`ResourceMonitor.Core`**
+  (namespace `ResourceMonitor.Core`) and the `Test` console to
+  `tools/ResourceMonitor.Diagnostics`.
+- Removed unused MahApps.Metro / ControlzEx / XAML Behaviors references.
+
+### Fixed
+
+- Repaired the broken `Tool`/`Utility` project reference so the solution builds.
+- Removed the `Properties` resource/settings boilerplate and framework-specific
+  `App.config` binding redirects (no longer needed).
+
+### Added
+
+- `tests/ResourceMonitor.Core.Tests` xUnit test project.
+
 
 ## [1.0.0] - 2026-12-09
 

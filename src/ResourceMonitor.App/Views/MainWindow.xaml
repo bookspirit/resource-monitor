@@ -1,0 +1,16 @@
+﻿<Window x:Class="ResourceMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ResourceMonitor"
+        xmlns:livechart="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        mc:Ignorable="d"
+        Title="SIA系统信息助手"                   
+        Closing="MetroWindow_Closing" Icon="Assets/sm_icon.ico" Width="1024" Height="768" MinWidth="1024" MinHeight="768" WindowStartupLocation="CenterScreen"
+        >
+    
+    <Grid >
+        <Frame x:Name="MainFrame" Source="Pages/SimplePage.xaml" NavigationUIVisibility="Hidden"></Frame>
+    </Grid>
+</Window>
