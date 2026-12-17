@@ -5,6 +5,8 @@
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com)
 
+Product page: <https://bookspirit.github.io/resource-monitor/>
+
 A lightweight Windows application for viewing live system resource usage — CPU,
 memory, disk and network — in a Windows Resource Manager–style dashboard.
 
@@ -77,6 +79,7 @@ dotnet run --project src/ResourceMonitor.App -c Release
 │  └─ ResourceMonitor.Diagnostics/# Manual diagnostics console
 ├─ docs/
 │  └─ release-notes/              # Per-release notes
+├─ site/                          # GitHub Pages product page
 ├─ Directory.Build.props          # Shared MSBuild settings
 ├─ Directory.Packages.props       # Central package management
 ├─ global.json                    # Pinned .NET SDK
