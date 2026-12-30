@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-30
+
+### Changed
+
+- Detail tabs now use a **vertical layout**: the history chart spans the full
+  width on top, with the resource-specific information panel below (scrollable,
+  max 220 px) instead of a narrow left/right split.
+- Version bumped to **2.2.1**.
+
 ## [2.2.0] - 2026-12-30
 
 ### Added
@@ -140,7 +149,8 @@ application as it existed before the modernisation work.
   separately.
 - No automated tests, CI or packaging.
 
-[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/bookspirit/resource-monitor/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/bookspirit/resource-monitor/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/bookspirit/resource-monitor/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bookspirit/resource-monitor/compare/v2.1.0...v2.1.1

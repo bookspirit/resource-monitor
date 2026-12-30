@@ -61,13 +61,13 @@
 
         <!-- Details: one tab per resource, chart + specific information -->
         <Border x:Name="CpuDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="320" />
-                </Grid.ColumnDefinitions>
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <controls:ChartPanel x:Name="CpuPanel" />
-                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                <Border Grid.Row="1" CornerRadius="6" Padding="10"
                         Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="CpuInfoPanel" Spacing="2" />
@@ -77,13 +77,13 @@
         </Border>
 
         <Border x:Name="MemoryDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="320" />
-                </Grid.ColumnDefinitions>
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <controls:ChartPanel x:Name="MemoryPanel" />
-                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                <Border Grid.Row="1" CornerRadius="6" Padding="10"
                         Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="MemoryInfoPanel" Spacing="2" />
@@ -93,13 +93,13 @@
         </Border>
 
         <Border x:Name="DiskDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="320" />
-                </Grid.ColumnDefinitions>
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <controls:ChartPanel x:Name="DiskPanel" />
-                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                <Border Grid.Row="1" CornerRadius="6" Padding="10"
                         Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="DiskInfoPanel" Spacing="2" />
@@ -109,13 +109,13 @@
         </Border>
 
         <Border x:Name="NetworkDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="320" />
-                </Grid.ColumnDefinitions>
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <controls:ChartPanel x:Name="NetPanel" />
-                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                <Border Grid.Row="1" CornerRadius="6" Padding="10"
                         Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="NetworkInfoPanel" Spacing="2" />
