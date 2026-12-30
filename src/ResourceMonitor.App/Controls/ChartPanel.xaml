@@ -4,23 +4,24 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI">
 
-    <Grid RowSpacing="8">
+    <Grid RowSpacing="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="TitleText" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Name="TitleText" FontSize="14" Style="{StaticResource SubtitleTextBlockStyle}" />
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
-            <TextBlock x:Name="ValueText" Style="{StaticResource TitleTextBlockStyle}" />
-            <TextBlock x:Name="UnitText" VerticalAlignment="Bottom" Margin="0,0,0,6" Opacity="0.6" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4">
+            <TextBlock x:Name="ValueText" FontSize="20" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Name="UnitText" FontSize="12" VerticalAlignment="Bottom"
+                       Margin="0,0,0,4" Opacity="0.6" />
         </StackPanel>
 
-        <Border Grid.Row="2" Background="Black" CornerRadius="8"
-                BorderThickness="1" BorderBrush="#22FFFFFF" Padding="8">
-            <lvc:CartesianChart x:Name="Chart" MinHeight="220" />
+        <Border Grid.Row="2" Background="Black" CornerRadius="6"
+                BorderThickness="1" BorderBrush="#22FFFFFF" Padding="6">
+            <lvc:CartesianChart x:Name="Chart" MinHeight="160" />
         </Border>
     </Grid>
 </UserControl>

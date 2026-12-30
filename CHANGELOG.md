@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-30
+
+### Changed
+
+- **Compact UI layout**: reduced page margins and card spacing, tighter cards with
+  smaller typography and progress rings on the dashboard, compact tabs and
+  process rows on the detail page, and a shorter chart panel.
+- Version bumped to **2.1.1**.
+
+## [2.1.0] - 2026-12-30
+
 ### Added
 
 - UI localisation for **English**, **Simplified Chinese** and **Japanese**,
@@ -99,6 +110,8 @@ application as it existed before the modernisation work.
   separately.
 - No automated tests, CI or packaging.
 
-[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/bookspirit/resource-monitor/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/bookspirit/resource-monitor/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bookspirit/resource-monitor/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/bookspirit/resource-monitor/releases/tag/v1.0.0

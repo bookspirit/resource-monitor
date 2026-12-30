@@ -32,6 +32,7 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 - **Processes** — live list with PID, working-set memory and executable path.
 - **Live charts** — rolling history line charts (LiveCharts2) on the detail page.
 - **Localisation** — English, 简体中文 and 日本語, following the Windows UI language.
+- **Compact layout** — tight spacing and typography so more data fits on screen.
 - Automatic background refresh every two seconds.
 
 ## Requirements
@@ -104,7 +105,7 @@ dotnet run --project src/ResourceMonitor.App -c Release
 - [x] Move to SDK-style projects on current .NET and a standard solution layout.
 - [x] Rebuild the UI with **WinUI 3** and upgrade charting to LiveCharts2.
 - [x] **2.0** — GitHub automation, docs, packaging and release.
-- [x] **2.1** — UI localisation (English, 简体中文, 日本語) and chart-surface theming.
+- [x] **2.1** — UI localisation (English, 简体中文, 日本語), compact layout (2.1.1) and chart-surface theming.
 - [ ] **2.2** — MSIX installer, expanded tests and user settings (language, theme, refresh interval).
 
 ## Contributing

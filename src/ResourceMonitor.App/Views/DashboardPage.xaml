@@ -5,7 +5,7 @@
     xmlns:controls="using:ResourceMonitor.Controls"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
-    <Grid Margin="24" RowSpacing="16">
+    <Grid Margin="16" RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -19,10 +19,10 @@
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="4">
                 <TextBlock x:Name="DashboardTitle" Text="Resource Monitor"
-                           Style="{StaticResource TitleTextBlockStyle}" />
+                           FontSize="22" Style="{StaticResource TitleTextBlockStyle}" />
                 <TextBlock x:Name="DashboardSubtitle"
                            Text="Live system resource usage, refreshed every two seconds."
-                           Opacity="0.7" />
+                           FontSize="12" Opacity="0.7" />
             </StackPanel>
             <TextBlock x:Name="UpdatedText" Grid.Column="1" VerticalAlignment="Bottom"
                        Opacity="0.6" />
@@ -30,10 +30,10 @@
 
         <InfoBar x:Name="WarningBar" Grid.Row="1" Severity="Warning" IsClosable="False" />
 
-        <Grid Grid.Row="2" RowSpacing="16" ColumnSpacing="16">
+        <Grid Grid.Row="2" RowSpacing="10" ColumnSpacing="10" VerticalAlignment="Top">
             <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

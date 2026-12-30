@@ -29,21 +29,21 @@ namespace ResourceMonitor.Controls
             StatsPanel.Children.Clear();
             foreach (var (label, value) in items)
             {
-                var row = new Grid { ColumnSpacing = 12 };
+                var row = new Grid { ColumnSpacing = 8 };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 var labelBlock = new TextBlock
                 {
                     Text = label,
-                    FontSize = 12,
+                    FontSize = 11,
                     Opacity = 0.7
                 };
 
                 var valueBlock = new TextBlock
                 {
                     Text = string.IsNullOrWhiteSpace(value) ? "-" : value,
-                    FontSize = 12,
+                    FontSize = 11,
                     HorizontalAlignment = HorizontalAlignment.Right,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     MaxLines = 1
