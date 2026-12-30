@@ -1,0 +1,35 @@
+name: validate
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-rules:
+    name: Validate workflow rules
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whitespace
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: git diff --check "${{ github.event.pull_request.base.sha }}...HEAD"
+
+      - name: Validate branch, version, changelog and tag rules
+        shell: pwsh
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+          TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+        run: ./tools/validate-workflow.ps1 -BranchName $env:BRANCH_NAME -TagName $env:TAG_NAME

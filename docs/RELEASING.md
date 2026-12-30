@@ -3,9 +3,24 @@
 ResourceMonitor has two release lines with different build toolchains, so they
 use different automation.
 
+## Version and tag rules
+
+- The version source of truth is `Directory.Build.props` (`<Version>`).
+- The version bump belongs to the first commit that contains the release-eligible
+  change, together with `CHANGELOG.md` and the required docs — never in a
+  preparatory, merge or docs-only commit.
+- Tags are annotated `vX.Y.Z`, created **only on `main`**, and point at the commit
+  whose `<Version>` equals the tag. Never move or reuse a tag; ship fixes as a new
+  patch version.
+- A tag is only valid when `CHANGELOG.md` contains a `## [X.Y.Z]` section and
+  `docs/release-notes/vX.Y.Z.md` exists. The release workflow runs
+  `tools/validate-workflow.ps1 -TagName <tag>` before publishing.
+- Do not tag or publish unless the repository owner asks for it. See
+  [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) for the full process.
+
 ## 2.x (WinUI 3, current)
 
-Releases are created from annotated tags:
+Releases are created from annotated tags on the matching version commit:
 
 ```powershell
 git tag -a v2.0.1 -m "ResourceMonitor 2.0.1"

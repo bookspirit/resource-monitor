@@ -33,6 +33,36 @@ so no separate runtime installation is required.
 | `tools/ResourceMonitor.Diagnostics` | Manual diagnostics console |
 | `docs` | Architecture and release notes |
 
+## Development workflow
+
+ResourceMonitor follows a branch/version/release discipline. The binding rules are
+in [`AGENTS.md`](AGENTS.md) and the full guide is
+[`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md).
+
+In short:
+
+```powershell
+git fetch origin
+git switch main
+git merge --ff-only origin/main
+git switch -c <branch> origin/main
+```
+
+| Change | Branch | Version |
+| --- | --- | --- |
+| Bug fix, existing layout/copy/accessibility adjustment | `fix/<target-version>-<topic>` | patch bump |
+| New capability / config / contract | `feat/<target-version>-<topic>` | minor bump |
+| Docs, CI, chore, tests, refactor | `docs|ci|chore|test|refactor/<topic>` | no bump |
+
+- The version lives in `Directory.Build.props`; bump it in the same commit as the
+  change, together with `CHANGELOG.md` and required docs.
+- Verify with `git diff --check`, `dotnet build -c Release`,
+  `dotnet test -c Release` and `tools/validate-workflow.ps1 -BranchName <branch>`
+  (`pwsh tools/validate-workflow.ps1 ...`, or with Windows PowerShell:
+  `powershell -ExecutionPolicy Bypass -File tools\validate-workflow.ps1 ...`).
+- Tags are annotated `vX.Y.Z` on `main`, matching the version file; see
+  [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Coding guidelines
 
 - Keep changes focused; avoid unrelated refactoring in the same pull request.
@@ -55,10 +85,12 @@ docs: update build instructions
 
 ## Pull requests
 
-1. Fork the repository and create a feature branch.
-2. Make your change and verify `dotnet build` and `dotnet test` both succeed.
-3. Update `README.md` / `CHANGELOG.md` if behaviour or requirements change.
-4. Open a pull request and describe the change, linking related issues.
+1. Fork the repository and create a branch following the naming rules above.
+2. Make your change, bump the version (fix/feat) and verify the checklist in
+   [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md).
+3. Update `README.md` / `CHANGELOG.md` / `docs/ARCHITECTURE.md` as required.
+4. Open a pull request and describe the change, linking related issues. CI runs
+   `build.yml` and `validate.yml`; both must pass.
 
 Please make sure new dependencies are added to `Directory.Packages.props` (central
 package management) rather than pinned inside a single project.

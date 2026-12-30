@@ -23,6 +23,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Validate release tag and notes
+        shell: pwsh
+        run: ./tools/validate-workflow.ps1 -TagName "${{ github.ref_name }}"
+
       - name: Publish (self-contained win-x64)
         run: >
           dotnet publish src/ResourceMonitor.App/ResourceMonitor.App.csproj

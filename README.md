@@ -107,6 +107,13 @@ dotnet run --project src/ResourceMonitor.App -c Release
 - [x] **2.1** — UI localisation (English, 简体中文, 日本語) and chart-surface theming.
 - [ ] **2.2** — MSIX installer, expanded tests and user settings (language, theme, refresh interval).
 
+## Contributing
+
+- Process and branch/version rules: [`AGENTS.md`](AGENTS.md) and
+  [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md)
+- Build/test guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Release and tag process: [`docs/RELEASING.md`](docs/RELEASING.md)
+
 ## License
 
 [MIT](LICENSE) © 2022 bookspirit
