@@ -7,21 +7,26 @@
     <Grid RowSpacing="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="TitleText" FontSize="14" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TitleText" FontSize="14" VerticalAlignment="Center"
+                       Style="{StaticResource SubtitleTextBlockStyle}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock x:Name="ValueText" FontSize="20" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Name="UnitText" FontSize="12" VerticalAlignment="Bottom"
+                           Margin="0,0,0,2" Opacity="0.6" />
+            </StackPanel>
+        </Grid>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4">
-            <TextBlock x:Name="ValueText" FontSize="20" Style="{StaticResource TitleTextBlockStyle}" />
-            <TextBlock x:Name="UnitText" FontSize="12" VerticalAlignment="Bottom"
-                       Margin="0,0,0,4" Opacity="0.6" />
-        </StackPanel>
-
-        <Border Grid.Row="2" Background="Black" CornerRadius="6"
+        <Border Grid.Row="1" Background="Black" CornerRadius="6"
                 BorderThickness="1" BorderBrush="#22FFFFFF" Padding="6">
-            <lvc:CartesianChart x:Name="Chart" MinHeight="160" />
+            <lvc:CartesianChart x:Name="Chart" MinHeight="80" />
         </Border>
     </Grid>
 </UserControl>

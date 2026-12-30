@@ -12,31 +12,25 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TitleText" Grid.Row="0" VerticalAlignment="Center"
+                       FontSize="16" Style="{StaticResource SubtitleTextBlockStyle}" />
 
-                <TextBlock x:Name="TitleText" VerticalAlignment="Center"
-                           FontSize="16" Style="{StaticResource SubtitleTextBlockStyle}" />
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            VerticalAlignment="Center">
-                    <ProgressRing x:Name="Ring" Width="32" Height="32"
-                                  IsIndeterminate="False" Value="0" />
-                    <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="PercentText" FontSize="16"
-                                   Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock Text="%" FontSize="12" VerticalAlignment="Bottom"
-                                   Margin="0,0,0,1" Opacity="0.6" />
-                    </StackPanel>
+            <StackPanel Grid.Row="1" Orientation="Horizontal"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                <ProgressRing x:Name="Ring" Width="56" Height="56"
+                              IsIndeterminate="False" Value="0" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock x:Name="PercentText" FontSize="24"
+                               Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="%" FontSize="12" VerticalAlignment="Bottom"
+                               Margin="0,0,0,2" Opacity="0.6" />
                 </StackPanel>
-            </Grid>
+            </StackPanel>
 
-            <StackPanel x:Name="StatsPanel" Grid.Row="1" Spacing="0" VerticalAlignment="Top" />
+            <StackPanel x:Name="StatsPanel" Grid.Row="2" Spacing="1" />
         </Grid>
     </Border>
 </UserControl>

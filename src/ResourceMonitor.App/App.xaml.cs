@@ -36,7 +36,7 @@ namespace ResourceMonitor
 
                 try
                 {
-                    MainWindow.AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 860));
+                    MainWindow.AppWindow.Resize(new Windows.Graphics.SizeInt32(1120, 760));
                 }
                 catch
                 {

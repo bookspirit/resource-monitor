@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-30
+
+### Changed
+
+- Replaced the overview-page → detail-page navigation with a single page and a
+  **compact, left-aligned top tab bar**: `Overview` first, then one tab per
+  resource (CPU, Memory, Disk, Network) plus `Processes`.
+- Each resource tab shows that resource's full history chart; removed the back
+  button, detail header, tab strip and separate chart grid.
+- Removed the large dashboard title/subtitle and other static explanatory text;
+  only tab titles, labels and data remain.
+- Tab bar and page margins are tight; overview cards and charts now stretch to
+  fill the window to avoid blank areas. Default window size is 1120 × 760.
+- Version bumped to **2.1.2**.
+
 ## [2.1.1] - 2026-12-30
 
 ### Changed
@@ -110,7 +125,8 @@ application as it existed before the modernisation work.
   separately.
 - No automated tests, CI or packaging.
 
-[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/bookspirit/resource-monitor/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bookspirit/resource-monitor/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/bookspirit/resource-monitor/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bookspirit/resource-monitor/compare/v1.0.0...v2.0.0
