@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -22,6 +24,10 @@ namespace ResourceMonitor.Views
         private DispatcherTimer _timer;
         private ToggleButton _activeTab;
         private bool _configured;
+        private string _cpuInfoSignature;
+        private string _memoryInfoSignature;
+        private string _diskInfoSignature;
+        private string _networkInfoSignature;
 
         public DashboardPage()
         {
@@ -124,18 +130,22 @@ namespace ResourceMonitor.Views
             if (_activeTab == CpuTab)
             {
                 CpuPanel.AddValue(info.CpuInfo.UseRatio);
+                UpdateCpuInfo();
             }
             else if (_activeTab == MemoryTab)
             {
                 MemoryPanel.AddValue(FormatTool.ByteToGByte(info.MemoryInfo.UsedMemory));
+                UpdateMemoryInfo();
             }
             else if (_activeTab == DiskTab)
             {
                 DiskPanel.AddValue(FormatTool.ByteToKByte(info.DiskInfo.DiskWSpeed));
+                UpdateDiskInfo();
             }
             else if (_activeTab == NetworkTab)
             {
                 NetPanel.AddValue(FormatTool.ByteToKByte(info.NetInfo.DataInSpeed));
+                UpdateNetworkInfo();
             }
             else if (_activeTab == ProcessesTab)
             {
@@ -197,6 +207,238 @@ namespace ResourceMonitor.Views
             {
                 _processes.Add(processes[i]);
             }
+        }
+
+        private void UpdateCpuInfo()
+        {
+            var cpu = App.Monitor.Information.CpuInfo;
+            var signature = $"{cpu.Type}|{cpu.PhysicalCoreCount}|{cpu.LogicalProcessorCount}|{cpu.Frequency}";
+            if (signature == _cpuInfoSignature)
+            {
+                return;
+            }
+
+            _cpuInfoSignature = signature;
+            CpuInfoPanel.Children.Clear();
+            AddInfoRow(CpuInfoPanel, Localizer.Get("Stat.Model"), cpu.Type);
+            AddInfoRow(CpuInfoPanel, Localizer.Get("Info.PhysicalCores"),
+                cpu.PhysicalCoreCount > 0 ? cpu.PhysicalCoreCount.ToString() : "-");
+            AddInfoRow(CpuInfoPanel, Localizer.Get("Info.LogicalProcessors"),
+                cpu.LogicalProcessorCount > 0 ? cpu.LogicalProcessorCount.ToString() : "-");
+            AddInfoRow(CpuInfoPanel, Localizer.Get("Stat.Frequency"),
+                FormatTool.ToK(cpu.Frequency).ToString("0.##") + " GHz");
+        }
+
+        private void UpdateMemoryInfo()
+        {
+            var memory = App.Monitor.Information.MemoryInfo;
+            var modules = memory.MemorySize ?? Array.Empty<ulong>();
+            var used = FormatMemory(memory.UsedMemory);
+            var free = FormatMemory(memory.TotalMemory >= memory.UsedMemory
+                ? memory.TotalMemory - memory.UsedMemory
+                : 0);
+            var signature = $"{memory.TotalMemory}|{used}|{free}|{string.Join(",", modules)}";
+            if (signature == _memoryInfoSignature)
+            {
+                return;
+            }
+
+            _memoryInfoSignature = signature;
+            MemoryInfoPanel.Children.Clear();
+            AddInfoRow(MemoryInfoPanel, Localizer.Get("Stat.Total"), FormatMemory(memory.TotalMemory));
+            AddInfoRow(MemoryInfoPanel, Localizer.Get("Stat.Used"), used);
+            AddInfoRow(MemoryInfoPanel, Localizer.Get("Stat.Free"), free);
+            AddInfoRow(MemoryInfoPanel, Localizer.Get("Info.Slots"), memory.SlotCount.ToString());
+            AddSectionTitle(MemoryInfoPanel, Localizer.Get("Info.Modules"));
+            if (modules.Length == 0)
+            {
+                AddInfoRow(MemoryInfoPanel, Localizer.Get("Info.Modules"), "-");
+                return;
+            }
+
+            for (var i = 0; i < modules.Length; i++)
+            {
+                AddInfoRow(MemoryInfoPanel, Localizer.Get("Info.Slot") + " " + (i + 1), FormatMemory(modules[i]));
+            }
+        }
+
+        private void UpdateDiskInfo()
+        {
+            var disk = App.Monitor.Information.DiskInfo;
+            var devices = disk.Devices ?? new List<DiskDevice>();
+            var volumes = disk.Volumes ?? new List<DiskVolume>();
+            var signature =
+                $"{disk.TotalSize}|{disk.UsedSize}|{disk.PartionCount}|" +
+                string.Join(";", devices.Select(d => $"{d.Model}|{d.Size}|{d.InterfaceType}|{d.MediaType}")) + "|" +
+                string.Join(";", volumes.Select(v => $"{v.Name}|{v.Label}|{v.FileSystem}|{v.TotalSize}|{v.FreeSpace}"));
+            if (signature == _diskInfoSignature)
+            {
+                return;
+            }
+
+            _diskInfoSignature = signature;
+            DiskInfoPanel.Children.Clear();
+            AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Total"), FormatMemory(disk.TotalSize));
+            AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Used"), FormatMemory(disk.UsedSize));
+            AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Free"),
+                FormatMemory(disk.TotalSize >= disk.UsedSize ? disk.TotalSize - disk.UsedSize : 0));
+            AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Partitions"), disk.PartionCount.ToString());
+
+            AddSectionTitle(DiskInfoPanel, Localizer.Get("Info.Disks"));
+            if (devices.Count == 0)
+            {
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Info.Disks"), "-");
+            }
+            else
+            {
+                foreach (var device in devices)
+                {
+                    AddSectionTitle(DiskInfoPanel, device.Model);
+                    AddInfoRow(DiskInfoPanel, Localizer.Get("Info.Size"), FormatMemory(device.Size));
+                    if (!string.IsNullOrWhiteSpace(device.InterfaceType))
+                    {
+                        AddInfoRow(DiskInfoPanel, Localizer.Get("Info.Interface"), device.InterfaceType);
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(device.MediaType))
+                    {
+                        AddInfoRow(DiskInfoPanel, Localizer.Get("Info.Media"), device.MediaType);
+                    }
+                }
+            }
+
+            AddSectionTitle(DiskInfoPanel, Localizer.Get("Info.Volumes"));
+            if (volumes.Count == 0)
+            {
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Info.Volumes"), "-");
+                return;
+            }
+
+            foreach (var volume in volumes)
+            {
+                var title = string.IsNullOrWhiteSpace(volume.Label)
+                    ? volume.Name
+                    : $"{volume.Name} ({volume.Label})";
+                AddSectionTitle(DiskInfoPanel, title);
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Info.FileSystem"),
+                    string.IsNullOrWhiteSpace(volume.FileSystem) ? "-" : volume.FileSystem);
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Total"), FormatMemory(volume.TotalSize));
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Used"), FormatMemory(volume.UsedSize));
+                AddInfoRow(DiskInfoPanel, Localizer.Get("Stat.Free"), FormatMemory(volume.FreeSpace));
+            }
+        }
+
+        private void UpdateNetworkInfo()
+        {
+            var network = App.Monitor.Information.NetInfo;
+            var adapters = network.Adapters ?? new List<NetworkAdapterInfo>();
+            var signature = string.Join(";", adapters.Select(a =>
+                $"{a.Name}|{a.InterfaceType}|{a.MacAddress}|{a.IPV4Address}|{a.IPV6Address}|{a.Speed}"));
+            if (signature == _networkInfoSignature)
+            {
+                return;
+            }
+
+            _networkInfoSignature = signature;
+            NetworkInfoPanel.Children.Clear();
+            AddInfoRow(NetworkInfoPanel, Localizer.Get("Info.Adapters"), adapters.Count.ToString());
+            if (adapters.Count == 0)
+            {
+                AddInfoRow(NetworkInfoPanel, Localizer.Get("Info.Adapters"), "-");
+                return;
+            }
+
+            foreach (var adapter in adapters)
+            {
+                AddSectionTitle(NetworkInfoPanel, adapter.Name);
+                if (!string.IsNullOrWhiteSpace(adapter.InterfaceType))
+                {
+                    AddInfoRow(NetworkInfoPanel, Localizer.Get("Info.Type"), adapter.InterfaceType);
+                }
+
+                AddInfoRow(NetworkInfoPanel, Localizer.Get("Stat.Mac"), adapter.MacAddress);
+                AddInfoRow(NetworkInfoPanel, Localizer.Get("Stat.Ipv4"), adapter.IPV4Address);
+                if (!string.IsNullOrWhiteSpace(adapter.IPV6Address))
+                {
+                    AddInfoRow(NetworkInfoPanel, Localizer.Get("Info.IPv6"), adapter.IPV6Address);
+                }
+
+                AddInfoRow(NetworkInfoPanel, Localizer.Get("Info.LinkSpeed"), FormatLinkSpeed(adapter.Speed));
+            }
+        }
+
+        private static void AddSectionTitle(StackPanel panel, string title)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(title) ? "-" : title,
+                FontSize = 11,
+                Margin = new Thickness(0, 6, 0, 1),
+                Opacity = 0.85,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxLines = 1
+            });
+        }
+
+        private static void AddInfoRow(StackPanel panel, string label, string value)
+        {
+            var row = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 1, 0, 1) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var labelBlock = new TextBlock
+            {
+                Text = label,
+                FontSize = 11,
+                Opacity = 0.6,
+                VerticalAlignment = VerticalAlignment.Top
+            };
+
+            var valueBlock = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(value) ? "-" : value,
+                FontSize = 12,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                TextAlignment = TextAlignment.Right,
+                TextWrapping = TextWrapping.Wrap,
+                MaxLines = 3,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            Grid.SetColumn(valueBlock, 1);
+
+            row.Children.Add(labelBlock);
+            row.Children.Add(valueBlock);
+            panel.Children.Add(row);
+        }
+
+        private static string FormatMemory(ulong bytes)
+        {
+            return FormatTool.ByteToGByte((double)bytes).ToString("0.##") + " GB";
+        }
+
+        private static string FormatLinkSpeed(long bitsPerSecond)
+        {
+            if (bitsPerSecond <= 0)
+            {
+                return "-";
+            }
+
+            if (bitsPerSecond >= 1_000_000_000)
+            {
+                return (bitsPerSecond / 1_000_000_000d).ToString("0.##") + " Gbps";
+            }
+
+            if (bitsPerSecond >= 1_000_000)
+            {
+                return (bitsPerSecond / 1_000_000d).ToString("0.##") + " Mbps";
+            }
+
+            if (bitsPerSecond >= 1_000)
+            {
+                return (bitsPerSecond / 1_000d).ToString("0.##") + " Kbps";
+            }
+
+            return bitsPerSecond + " bps";
         }
 
         private void UpdateWarning(double cpuPercent, double memoryPercent)

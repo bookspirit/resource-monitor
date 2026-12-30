@@ -34,6 +34,8 @@ memory, disk and network — in a Windows Resource Manager–style dashboard.
 - **Localisation** — English, 简体中文 and 日本語, following the Windows UI language.
 - **Tabbed view** — a compact top-left tab bar with Overview plus one tab per
   resource (CPU, Memory, Disk, Network) and Processes.
+- **Resource details** — CPU hardware/cores, memory modules, multiple disks and
+  volumes, and multiple network adapters per tab.
 - Automatic background refresh every two seconds.
 
 ## Requirements
@@ -107,7 +109,8 @@ dotnet run --project src/ResourceMonitor.App -c Release
 - [x] Rebuild the UI with **WinUI 3** and upgrade charting to LiveCharts2.
 - [x] **2.0** — GitHub automation, docs, packaging and release.
 - [x] **2.1** — UI localisation (English, 简体中文, 日本語), compact layout, display-mode switch (2.1.2) and chart-surface theming.
-- [ ] **2.2** — MSIX installer, expanded tests and user settings (language, theme, refresh interval).
+- [x] **2.2** — per-resource details: CPU hardware/cores, memory modules, multiple disks/volumes and multiple network adapters.
+- [ ] **2.3** — MSIX installer, expanded tests and user settings (language, theme, refresh interval).
 
 ## Contributing
 

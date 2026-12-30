@@ -39,19 +39,31 @@ namespace ResourceMonitor.Core
         /// </summary>
         public void InflatInformation()
         {
-            CpuInfo.CoreCount = Util.GetCpuCoreCount();
+            var logicalProcessors = Util.GetCpuCoreCount();
+            CpuInfo.CoreCount = logicalProcessors;
+            CpuInfo.LogicalProcessorCount = logicalProcessors;
+            CpuInfo.PhysicalCoreCount = Util.GetPhysicalCoreCount();
             CpuInfo.Frequency = Util.GetCPUSpeed();
             CpuInfo.Type = Util.GetCpuType();
+
             MemoryInfo.TotalMemory = Util.GetMemoryTotal();
+            var modules = Util.GetMemoryModules();
+            MemoryInfo.MemorySize = modules;
+            MemoryInfo.SlotCount = modules.Length;
+
             DiskInfo.TotalSize = Util.GetDiskTotal();
             DiskInfo.UsedSize = Util.GetDiskUsed();
             DiskInfo.PartionTotal = Util.GetPartionTotal();
             DiskInfo.PartionUsed = Util.GetPartionUsed();
             DiskInfo.DiskType = Util.GetDiskFormat();
+            DiskInfo.Volumes = Util.GetDiskVolumes();
+            DiskInfo.Devices = Util.GetDiskDevices();
+
             NetInfo.NetCardType = Util.GetNetCardType();
             NetInfo.MacAddress = Util.GetMACAddress();
             NetInfo.IPV4Address = Util.GetIPV4Address();
             NetInfo.IPV6Address = Util.GetIPV6Address();
+            NetInfo.Adapters = Util.GetNetworkAdapters();
         }
 
         /// <summary>

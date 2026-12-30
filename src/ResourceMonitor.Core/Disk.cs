@@ -1,58 +1,69 @@
+using System.Collections.Generic;
 
 namespace ResourceMonitor.Core
 {
     /// <summary>
-    /// 磁盘模型类
+    /// Disk model.
     /// </summary>
     public class Disk
     {
         /// <summary>
-        /// 磁盘总存储量
+        /// Total disk storage in bytes.
         /// </summary>
         public ulong TotalSize { get; set; }
 
         /// <summary>
-        /// 磁盘已用数量
+        /// Used disk storage in bytes.
         /// </summary>
         public ulong UsedSize { get; set; }
 
         /// <summary>
-        /// 各分区总量
+        /// Total size of every fixed partition.
         /// </summary>
         public ulong[] PartionTotal { get; set; }
 
         /// <summary>
-        /// 各分区已用量
+        /// Used size of every fixed partition.
         /// </summary>
         public ulong[] PartionUsed { get; set; }
 
         /// <summary>
-        /// 各分区文件系统
+        /// File system of every fixed partition.
         /// </summary>
         public string[] PartionType { get; set; }
 
         /// <summary>
-        /// 磁盘文件系统
+        /// File system of the first fixed partition.
         /// </summary>
         public string DiskType { get; set; }
 
         /// <summary>
-        /// 磁盘IOPS
+        /// Disk transfer rate (IOPS).
         /// </summary>
         public uint DiskRSpeed { get; set; }
 
         /// <summary>
-        /// 磁盘吞吐量
+        /// Disk throughput in bytes per second.
         /// </summary>
         public uint DiskWSpeed { get; set; }
 
         /// <summary>
-        /// 磁盘IOPS
+        /// Disk transfer rate (IOPS).
         /// </summary>
         public uint DiskIOPS { get; set; }
 
         /// <summary>
-        /// 磁盘分区数
+        /// Mounted fixed volumes/partitions.
+        /// </summary>
+        public List<DiskVolume> Volumes { get; set; } = new List<DiskVolume>();
+
+        /// <summary>
+        /// Physical disk devices.
+        /// </summary>
+        public List<DiskDevice> Devices { get; set; } = new List<DiskDevice>();
+
+        /// <summary>
+        /// Partition count.
         /// </summary>
         public int PartionCount
         {

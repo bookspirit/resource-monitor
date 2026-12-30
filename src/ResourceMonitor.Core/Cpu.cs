@@ -8,9 +8,19 @@ namespace ResourceMonitor.Core
     {
 
         /// <summary>
-        /// CPU核心数
+        /// Logical processor count.
         /// </summary>
         public int CoreCount { get; set; }
+
+        /// <summary>
+        /// Physical core count.
+        /// </summary>
+        public int PhysicalCoreCount { get; set; }
+
+        /// <summary>
+        /// Logical processor count.
+        /// </summary>
+        public int LogicalProcessorCount { get; set; }
 
         /// <summary>
         /// CPU型号

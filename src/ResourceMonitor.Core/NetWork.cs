@@ -3,38 +3,43 @@ using System.Collections.Generic;
 namespace ResourceMonitor.Core
 {
     /// <summary>
-    /// 网络模型类
+    /// Network model.
     /// </summary>
     public class NetWork
     {
         /// <summary>
-        /// 网卡类型
+        /// Active adapter description (primary adapter).
         /// </summary>
         public string NetCardType { get; set; }
 
         /// <summary>
-        /// 网卡MAC地址
+        /// MAC address of the primary adapter.
         /// </summary>
         public string MacAddress { get; set; }
 
         /// <summary>
-        /// IPV4地址
+        /// Primary IPv4 address.
         /// </summary>
         public string IPV4Address { get; set; }
 
         /// <summary>
-        /// IPV6地址
+        /// Primary IPv6 address.
         /// </summary>
         public string IPV6Address { get; set; }
 
         /// <summary>
-        /// 接收速率
+        /// Receive rate in bytes per second.
         /// </summary>
         public ulong DataInSpeed { get; set; }
 
         /// <summary>
-        /// 发送速率
+        /// Send rate in bytes per second.
         /// </summary>
         public ulong DataOutSpeed { get; set; }
+
+        /// <summary>
+        /// All active network adapters.
+        /// </summary>
+        public List<NetworkAdapterInfo> Adapters { get; set; } = new List<NetworkAdapterInfo>();
     }
 }

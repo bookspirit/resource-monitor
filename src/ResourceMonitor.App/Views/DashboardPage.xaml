@@ -59,18 +59,69 @@
             <controls:ResourceCard x:Name="NetCard" Grid.Row="1" Grid.Column="1" />
         </Grid>
 
-        <!-- Details: one tab per resource -->
+        <!-- Details: one tab per resource, chart + specific information -->
         <Border x:Name="CpuDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <controls:ChartPanel x:Name="CpuPanel" />
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+                <controls:ChartPanel x:Name="CpuPanel" />
+                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="CpuInfoPanel" Spacing="2" />
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Border>
+
         <Border x:Name="MemoryDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <controls:ChartPanel x:Name="MemoryPanel" />
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+                <controls:ChartPanel x:Name="MemoryPanel" />
+                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="MemoryInfoPanel" Spacing="2" />
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Border>
+
         <Border x:Name="DiskDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <controls:ChartPanel x:Name="DiskPanel" />
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+                <controls:ChartPanel x:Name="DiskPanel" />
+                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="DiskInfoPanel" Spacing="2" />
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Border>
+
         <Border x:Name="NetworkDetailPanel" Grid.Row="2" Style="{StaticResource PanelCardStyle}" Visibility="Collapsed">
-            <controls:ChartPanel x:Name="NetPanel" />
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+                <controls:ChartPanel x:Name="NetPanel" />
+                <Border Grid.Column="1" CornerRadius="6" Padding="10"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="NetworkInfoPanel" Spacing="2" />
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Border>
 
         <!-- Processes -->

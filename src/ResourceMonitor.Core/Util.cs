@@ -6,6 +6,7 @@ using System.Linq;
 using System.Management;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 
 namespace ResourceMonitor.Core
@@ -88,6 +89,31 @@ namespace ResourceMonitor.Core
         }
 
         /// <summary>
+        /// Gets the physical CPU core count from WMI (sum over all sockets).
+        /// </summary>
+        public static int GetPhysicalCoreCount()
+        {
+            var total = 0;
+            try
+            {
+                using var searcher = new ManagementObjectSearcher("SELECT NumberOfCores FROM Win32_Processor");
+                foreach (ManagementObject item in searcher.Get())
+                {
+                    if (item["NumberOfCores"] != null)
+                    {
+                        total += Convert.ToInt32(item["NumberOfCores"]);
+                    }
+                }
+            }
+            catch
+            {
+                // WMI is unavailable; caller can fall back to the logical count.
+            }
+
+            return total;
+        }
+
+        /// <summary>
         /// Gets the maximum CPU clock speed in MHz.
         /// </summary>
         public static uint GetCPUSpeed()
@@ -138,6 +164,31 @@ namespace ResourceMonitor.Core
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// Gets the capacity of every physical memory module in bytes.
+        /// </summary>
+        public static ulong[] GetMemoryModules()
+        {
+            var modules = new List<ulong>();
+            try
+            {
+                using var searcher = new ManagementObjectSearcher("SELECT Capacity FROM Win32_PhysicalMemory");
+                foreach (ManagementObject item in searcher.Get())
+                {
+                    if (item["Capacity"] != null)
+                    {
+                        modules.Add(Convert.ToUInt64(item["Capacity"]));
+                    }
+                }
+            }
+            catch
+            {
+                // WMI is unavailable or the class is missing.
+            }
+
+            return modules.ToArray();
         }
 
         private static bool TryGetMemoryStatus(out MEMORYSTATUSEX status)
@@ -231,6 +282,91 @@ namespace ResourceMonitor.Core
         }
 
         /// <summary>
+        /// Gets every mounted fixed volume with capacity and file-system details.
+        /// </summary>
+        public static List<DiskVolume> GetDiskVolumes()
+        {
+            var volumes = new List<DiskVolume>();
+            foreach (var drive in GetFixedDrives())
+            {
+                try
+                {
+                    string label;
+                    try
+                    {
+                        label = drive.VolumeLabel;
+                    }
+                    catch
+                    {
+                        label = string.Empty;
+                    }
+
+                    string fileSystem;
+                    try
+                    {
+                        fileSystem = drive.DriveFormat;
+                    }
+                    catch
+                    {
+                        fileSystem = string.Empty;
+                    }
+
+                    volumes.Add(new DiskVolume
+                    {
+                        Name = drive.Name.TrimEnd('\\'),
+                        Label = label ?? string.Empty,
+                        FileSystem = fileSystem ?? string.Empty,
+                        TotalSize = Convert.ToUInt64(drive.TotalSize),
+                        FreeSpace = Convert.ToUInt64(drive.AvailableFreeSpace)
+                    });
+                }
+                catch
+                {
+                    // Skip volumes that disappear or cannot be queried.
+                }
+            }
+
+            return volumes;
+        }
+
+        /// <summary>
+        /// Gets physical disk devices reported by <c>Win32_DiskDrive</c>.
+        /// </summary>
+        public static List<DiskDevice> GetDiskDevices()
+        {
+            var devices = new List<DiskDevice>();
+            try
+            {
+                using var searcher = new ManagementObjectSearcher(
+                    "SELECT Model, InterfaceType, MediaType, Size FROM Win32_DiskDrive");
+
+                foreach (ManagementObject item in searcher.Get())
+                {
+                    var model = Convert.ToString(item["Model"]);
+                    var size = item["Size"] == null ? 0UL : Convert.ToUInt64(item["Size"]);
+                    if (string.IsNullOrWhiteSpace(model) && size == 0)
+                    {
+                        continue;
+                    }
+
+                    devices.Add(new DiskDevice
+                    {
+                        Model = string.IsNullOrWhiteSpace(model) ? "Disk" : model.Trim(),
+                        InterfaceType = Convert.ToString(item["InterfaceType"]) ?? string.Empty,
+                        MediaType = Convert.ToString(item["MediaType"]) ?? string.Empty,
+                        Size = size
+                    });
+                }
+            }
+            catch
+            {
+                // WMI is unavailable.
+            }
+
+            return devices;
+        }
+
+        /// <summary>
         /// Gets the disk write throughput in bytes per second.
         /// </summary>
         public static uint GetDiskWSpeed()
@@ -314,22 +450,89 @@ namespace ResourceMonitor.Core
             }
         }
 
+        private static bool IsSupportedAdapter(NetworkInterface adapter)
+        {
+            return (adapter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
+                    adapter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
+                    adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
+                   adapter.OperationalStatus == OperationalStatus.Up;
+        }
+
         private static NetworkInterface GetActiveNetworkInterface()
         {
             try
             {
                 return NetworkInterface.GetAllNetworkInterfaces()
-                    .Where(adapter =>
-                        (adapter.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
-                         adapter.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
-                         adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
-                        adapter.OperationalStatus == OperationalStatus.Up)
+                    .Where(IsSupportedAdapter)
                     .FirstOrDefault();
             }
             catch
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Gets every active wired/wireless network adapter with its addressing details.
+        /// </summary>
+        public static List<NetworkAdapterInfo> GetNetworkAdapters()
+        {
+            var adapters = new List<NetworkAdapterInfo>();
+            try
+            {
+                foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces().Where(IsSupportedAdapter))
+                {
+                    string ipv4 = string.Empty;
+                    string ipv6 = string.Empty;
+                    try
+                    {
+                        var addresses = adapter.GetIPProperties().UnicastAddresses;
+                        ipv4 = addresses
+                            .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+                            .Select(a => a.Address.ToString())
+                            .FirstOrDefault() ?? string.Empty;
+                        ipv6 = addresses
+                            .Where(a => a.Address.AddressFamily == AddressFamily.InterNetworkV6 && !a.Address.IsIPv6LinkLocal)
+                            .Select(a => a.Address.ToString())
+                            .FirstOrDefault()
+                            ?? addresses
+                            .Where(a => a.Address.AddressFamily == AddressFamily.InterNetworkV6)
+                            .Select(a => a.Address.ToString())
+                            .FirstOrDefault()
+                            ?? string.Empty;
+                    }
+                    catch
+                    {
+                        // Address information is optional.
+                    }
+
+                    string mac;
+                    try
+                    {
+                        mac = adapter.GetPhysicalAddress().ToString();
+                    }
+                    catch
+                    {
+                        mac = string.Empty;
+                    }
+
+                    adapters.Add(new NetworkAdapterInfo
+                    {
+                        Name = adapter.Description,
+                        InterfaceType = adapter.NetworkInterfaceType.ToString(),
+                        MacAddress = mac,
+                        IPV4Address = ipv4,
+                        IPV6Address = ipv6,
+                        Speed = adapter.Speed
+                    });
+                }
+            }
+            catch
+            {
+                // Network interfaces are unavailable.
+            }
+
+            return adapters;
         }
 
         /// <summary>

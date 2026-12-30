@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-30
+
+### Added
+
+- Per-resource information panels on each detail tab:
+  - **CPU** — model, physical cores, logical processors and frequency.
+  - **Memory** — total/used/free, slot count and per-module capacities.
+  - **Disk** — aggregate usage plus every physical disk (model, size, interface,
+    media) and every fixed volume (name/label, file system, total/used/free).
+  - **Network** — every active adapter (type, MAC, IPv4/IPv6, link speed).
+- Core models `DiskVolume`, `DiskDevice`, `NetworkAdapterInfo`; physical/logical
+  CPU counts; memory module capacities; `Disk.Volumes`, `Disk.Devices` and
+  `NetWork.Adapters`.
+- Version bumped to **2.2.0**.
+
 ## [2.1.2] - 2026-12-30
 
 ### Changed
@@ -125,7 +140,8 @@ application as it existed before the modernisation work.
   separately.
 - No automated tests, CI or packaging.
 
-[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/bookspirit/resource-monitor/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/bookspirit/resource-monitor/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/bookspirit/resource-monitor/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bookspirit/resource-monitor/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/bookspirit/resource-monitor/compare/v2.0.0...v2.1.0
